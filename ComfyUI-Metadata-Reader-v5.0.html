@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>ComfyUI Metadata Reader v4.4</title>
+  <title>ComfyUI Metadata Reader & Fixer v5.0</title>
   <style>
 :root {
       color-scheme: dark;
@@ -1250,17 +1250,244 @@
       .header-tools { justify-content: flex-start; }
     }
 
-  </style>
+
+    /* v5.0 — responsive full metadata cards */
+    .app {
+      width: min(1560px, calc(100% - clamp(18px, 4vw, 64px)));
+    }
+
+    .batch-results { display: none; margin-top: 18px; }
+    .batch-results.show { display: block; }
+    .batch-card { overflow: hidden; }
+    .batch-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(42, 60, 118, .28), rgba(79, 36, 104, .22));
+    }
+    .batch-head-main { min-width: 0; }
+    .batch-title { margin: 0; font-size: 15px; }
+    .batch-subtitle { margin-top: 4px; color: var(--muted); font-size: 12.5px; }
+    .batch-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .batch-progress { height: 4px; background: rgba(93, 106, 165, .2); overflow: hidden; }
+    .batch-progress > span {
+      display: block; width: 0; height: 100%;
+      background: linear-gradient(90deg, #669fff, #a568ff);
+      transition: width .12s ease;
+    }
+
+    .batch-list-wrap {
+      overflow-x: hidden;
+      overflow-y: auto;
+      max-height: min(78vh, 1120px);
+      background: rgba(6, 9, 25, .22);
+      scrollbar-gutter: stable;
+    }
+    .batch-list-head { display: none !important; }
+    .batch-list {
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+      padding: 12px;
+    }
+    .batch-row {
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid rgba(112, 130, 197, .20);
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(18, 24, 55, .88), rgba(27, 18, 49, .84));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.02);
+      transition: border-color .12s ease, background .12s ease, box-shadow .12s ease;
+    }
+    .batch-row:hover {
+      border-color: rgba(142, 145, 230, .36);
+      background: linear-gradient(145deg, rgba(22, 30, 68, .92), rgba(34, 21, 59, .90));
+    }
+    .batch-row.active {
+      border-color: rgba(157, 133, 255, .70);
+      box-shadow: inset 3px 0 0 #9c85ff, 0 8px 28px rgba(0,0,0,.14);
+    }
+    .batch-row.error { border-color: rgba(255, 127, 158, .30); background: rgba(105, 31, 54, .14); }
+
+    .batch-top {
+      display: grid;
+      grid-template-columns: 26px 104px minmax(0, 1fr);
+      gap: 11px;
+      align-items: start;
+      min-width: 0;
+    }
+    .batch-index { color: var(--faint); font: 11px var(--mono); padding-top: 4px; }
+    .batch-thumb {
+      width: 104px;
+      height: 104px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(126, 142, 218, .30);
+      border-radius: 11px;
+      background:
+        linear-gradient(45deg, rgba(34,44,84,.45) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(34,44,84,.45) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(34,44,84,.45) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(34,44,84,.45) 75%),
+        #090d20;
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+    .batch-thumb-image { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .batch-thumb-fallback { color: var(--faint); font: 10px/1.2 var(--mono); text-align: center; padding: 6px; }
+
+    .batch-main { min-width: 0; }
+    .batch-file-line {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+    .batch-file {
+      min-width: 0;
+      color: #f1f3ff;
+      font-weight: 760;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .batch-open {
+      flex: none;
+      min-height: 28px !important;
+      padding: 4px 8px !important;
+      font-size: 11.5px !important;
+    }
+
+    .batch-params {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 9px;
+      min-width: 0;
+    }
+    .batch-param {
+      min-width: 0;
+      padding: 7px 8px;
+      border: 1px solid rgba(112, 130, 197, .16);
+      border-radius: 9px;
+      background: rgba(8, 13, 34, .46);
+    }
+    .batch-param.seed { grid-column: span 1; }
+    .batch-param-label {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--faint);
+      font: 9.5px/1.15 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .055em;
+    }
+    .batch-param-value {
+      display: block;
+      min-width: 0;
+      color: #e4e8fb;
+      font: 11.5px/1.32 var(--mono);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    .batch-prompts {
+      grid-column: 2 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 9px;
+      min-width: 0;
+    }
+    .batch-prompt-box {
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid rgba(112, 130, 197, .15);
+      border-radius: 10px;
+      background: rgba(8, 12, 31, .42);
+    }
+    .batch-prompt-box.negative { background: rgba(45, 14, 34, .18); border-color: rgba(211, 102, 137, .15); }
+    .batch-prompt-label {
+      margin-bottom: 5px;
+      color: #8d97c0;
+      font: 9.5px/1.15 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .055em;
+    }
+    .batch-prompt-box.positive .batch-prompt-label { color: #88b7ff; }
+    .batch-prompt-box.negative .batch-prompt-label { color: #d79ab0; }
+    .batch-prompt-text {
+      color: #d9def2;
+      font-size: 12px;
+      line-height: 1.42;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      user-select: text;
+    }
+    .batch-prompt-empty .batch-prompt-text { color: var(--faint); }
+    .batch-error { grid-column: 2 / -1; color: var(--danger); padding: 8px 0 1px; overflow-wrap: anywhere; }
+
+    @media (max-width: 1080px) {
+      .batch-params { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .batch-prompts { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .app { width: min(100% - 16px, 1560px); padding-top: 20px; }
+      .batch-head { align-items: flex-start; flex-direction: column; }
+      .batch-actions { width: 100%; justify-content: flex-start; }
+      .batch-list { padding: 8px; gap: 8px; }
+      .batch-row { padding: 9px; border-radius: 12px; }
+      .batch-top { grid-template-columns: 22px 82px minmax(0, 1fr); gap: 9px; }
+      .batch-thumb { width: 82px; height: 82px; border-radius: 9px; }
+      .batch-file-line { display: block; }
+      .batch-open { margin-top: 7px; }
+      .batch-prompts { grid-column: 1 / -1; }
+      .batch-list-wrap { max-height: none; overflow-y: visible; }
+    }
+
+    @media (max-width: 500px) {
+      .batch-top { grid-template-columns: 72px minmax(0, 1fr); }
+      .batch-index { display: none; }
+      .batch-thumb { width: 72px; height: 72px; }
+      .batch-params { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .batch-param { padding: 6px 7px; }
+      .batch-prompts { margin-top: 8px; }
+      .batch-prompt-box { padding: 8px; }
+      .batch-prompt-text { font-size: 11.5px; }
+    }
+
+    @media (max-width: 360px) {
+      .batch-top { grid-template-columns: 62px minmax(0, 1fr); gap: 8px; }
+      .batch-thumb { width: 62px; height: 62px; }
+      .batch-params { grid-template-columns: 1fr; }
+    }
+
+  #repair {margin:16px 0;padding:18px;line-height:1.5}
+#repair[hidden]{display:none}
+#repair .row {display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+#repair .row strong {margin-right:auto}
+#repair p,#repair label,#repair summary {font-size:13px;color:#c8c6e0}
+#repair input {accent-color:#a48afa;vertical-align:middle}
+#repair summary {cursor:pointer;margin:8px 0}
+#repairLog {white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;font:13px/1.6 var(--mono)}
+</style>
 </head>
 <body>
   <main class="app">
     <header class="classic-header">
       <div class="classic-heading">
         <div class="classic-title-row">
-          <h1>ComfyUI Metadata Reader</h1>
-          <span class="version">v4.4</span>
+          <h1>ComfyUI Metadata Reader & Fixer</h1>
+          <span class="version">v5.0</span>
         </div>
-        <p data-i18n="appDescription">Промпты, параметры генерации, модели и workflow — прямо из файла.</p>
+        <p data-i18n="appDescription">Чтение метаданных и исправление PNG, WebP и JPEG без перекодирования.</p>
       </div>
       <div class="classic-header-actions">
         <div class="header-tools">
@@ -1279,7 +1506,7 @@
 
     <section class="ingest" id="ingest">
       <label class="dropzone" id="dropzone">
-        <input id="fileInput" type="file" accept="*/*">
+        <input id="fileInput" type="file" accept="*/*" multiple>
         <div class="drop-inner">
           <span class="drop-mark" aria-hidden="true">↓</span>
           <span class="drop-title" data-i18n="dropTitle">Перетащи файл сюда</span>
@@ -1291,6 +1518,40 @@
         <span class="spinner" aria-hidden="true"></span>
         <span id="status" data-i18n="ready">Готов</span>
       </div>
+    </section>
+
+
+    <section id="repair" class="card" hidden>
+      <div class="row">
+        <strong id="fixTitle"></strong>
+        <button class="button" id="fixOne"></button>
+        <button class="button primary" id="fixZip"></button>
+      </div>
+      <p id="fixNote"></p>
+      <div class="row">
+        <label><input type="checkbox" checked id="sameNames"> <span id="namesLabel"></span></label>
+        <label><input type="checkbox" checked id="includeReport"> <span id="reportLabel"></span></label>
+      </div>
+      <details id="fixDetails"><summary id="fixSummary"></summary><div id="repairLog"></div></details>
+      <div role="status" id="fixStatus"></div>
+    </section>
+    <section class="batch-results" id="batchResults">
+      <article class="card batch-card">
+        <div class="batch-head">
+          <div class="batch-head-main">
+            <h2 class="batch-title" data-i18n="batchTitle">Пакетный результат</h2>
+            <div class="batch-subtitle" id="batchSubtitle"></div>
+          </div>
+          <div class="batch-actions">
+            <button class="button small" id="copyBatch" data-i18n="copyBatch">Копировать таблицу</button>
+            <button class="button small" id="downloadBatchCsv" data-i18n="downloadBatchCsv">Скачать CSV</button>
+          </div>
+        </div>
+        <div class="batch-progress" aria-hidden="true"><span id="batchProgress"></span></div>
+        <div class="batch-list-wrap">
+          <div class="batch-list" id="batchBody"></div>
+        </div>
+      </article>
     </section>
 
     <section class="results" id="results">
@@ -1397,6 +1658,12 @@
   const statusWrap = $('#statusWrap');
   const statusEl = $('#status');
   const resultsEl = $('#results');
+  const batchResultsEl = $('#batchResults');
+  const batchBody = $('#batchBody');
+  const batchSubtitle = $('#batchSubtitle');
+  const batchProgress = $('#batchProgress');
+  const copyBatchButton = $('#copyBatch');
+  const downloadBatchCsvButton = $('#downloadBatchCsv');
   const previewImage = $('#previewImage');
   const previewVideo = $('#previewVideo');
   const previewAudio = $('#previewAudio');
@@ -1430,6 +1697,8 @@
   let currentResult = null;
   let currentFile = null;
   let previewUrl = null;
+  let batchItems = [];
+  let activeBatchIndex = -1;
   let parseGeneration = 0;
   let toastTimer = 0;
 
@@ -1438,12 +1707,23 @@
 
   const TRANSLATIONS = {
     ru: {
-      appDescription: 'Промпты, параметры генерации, модели и workflow — прямо из файла.',
+      appDescription: 'Чтение метаданных и исправление PNG, WebP и JPEG без перекодирования.',
       privacy: 'Файл никуда не отправляется',
       clear: 'Очистить',
-      openFile: 'Открыть файл',
-      dropTitle: 'Перетащи файл сюда',
-      dropSub: 'Нажми здесь, перетащи файл или вставь его через Ctrl+V.',
+      openFile: 'Открыть файлы',
+      batchTitle: 'Пакетный результат',
+      batchFile: 'Файл',
+      batchPreview: 'Превью',
+      batchDetails: 'Файл',
+      batchParams: 'Параметры',
+      batchPrompt: 'Промпты',
+      copyBatch: 'Копировать таблицу',
+      downloadBatchCsv: 'Скачать CSV',
+      batchOpenDetails: 'Все данные',
+      batchWorking: 'Обработано {done} из {total}',
+      batchDone: 'Готово: {ok} файлов, ошибок: {errors}. Все нужные параметры и промпты показаны целиком.',
+      dropTitle: 'Перетащи файлы сюда',
+      dropSub: 'Можно выбрать сразу десятки или сотни файлов. Для каждого будет компактная карточка с полными промптами и параметрами.',
       ready: 'Готов',
       previewAlt: 'Предпросмотр изображения',
       noPreview: 'Предпросмотр для этого формата недоступен',
@@ -1520,12 +1800,23 @@
       metadataSaved: 'Метаданные сохранены',
     },
     en: {
-      appDescription: 'Read prompts, generation settings, models, and workflows directly from the file.',
+      appDescription: 'Read metadata and repair PNG, WebP and JPEG files without re-encoding.',
       privacy: 'Nothing is uploaded',
       clear: 'Clear',
-      openFile: 'Open file',
-      dropTitle: 'Drop a file here',
-      dropSub: 'Click this area, drop a file, or paste one with Ctrl+V.',
+      openFile: 'Open files',
+      batchTitle: 'Batch results',
+      batchFile: 'File',
+      batchPreview: 'Preview',
+      batchDetails: 'File',
+      batchParams: 'Parameters',
+      batchPrompt: 'Prompts',
+      copyBatch: 'Copy table',
+      downloadBatchCsv: 'Download CSV',
+      batchOpenDetails: 'All data',
+      batchWorking: 'Processed {done} of {total}',
+      batchDone: 'Done: {ok} files, errors: {errors}. Full prompts and requested parameters are shown in each card.',
+      dropTitle: 'Drop files here',
+      dropSub: 'Select dozens or hundreds of files at once. Each file gets a compact card with full prompts and parameters.',
       ready: 'Ready',
       previewAlt: 'Image preview',
       noPreview: 'Preview is unavailable for this format',
@@ -1653,8 +1944,9 @@
   }
 
   function applyLocale({rerender = true} = {}) {
+    repair.refresh();
     document.documentElement.lang = locale;
-    document.title = `ComfyUI Metadata Reader v4.4 — ${locale.toUpperCase()}`;
+    document.title = `ComfyUI Metadata Reader & Fixer v5.0 — ${locale.toUpperCase()}`;
 
     for (const element of document.querySelectorAll('[data-i18n]')) {
       element.textContent = t(element.dataset.i18n);
@@ -1676,6 +1968,7 @@
     if (rerender && currentFile && currentMetadata && currentResult) {
       render(currentFile, currentMetadata, currentPromptObj, currentWorkflow, currentResult);
     }
+    if (rerender && batchItems.length) renderBatchRows();
     setStatus(t(lastStatus.key, lastStatus.params), lastStatus.type);
   }
 
@@ -1753,6 +2046,14 @@
     return out;
   }
 
+  // Keep 64-bit seeds numeric and exact when serializing a graph back to disk.
+  function exactInteger(key, value, context) {
+    if (typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value)
+        && JSON.rawJSON && context?.source && /^-?\d+$/.test(context.source))
+      return JSON.rawJSON(context.source);
+    return value;
+  }
+
   const safeJsonParse = (value) => {
     if (value == null || typeof value !== 'string') return value;
     const source = value.trim();
@@ -1760,10 +2061,10 @@
 
     const parseOne = text => {
       try {
-        return JSON.parse(text);
+        return JSON.parse(text, exactInteger);
       } catch (_) {
         try {
-          return JSON.parse(normalizeLooseJsonTokens(text));
+          return JSON.parse(normalizeLooseJsonTokens(text), exactInteger);
         } catch (_) {
           return text;
         }
@@ -1897,9 +2198,32 @@
 
     const out = {};
     for (const value of strings) {
-      const idx = value.indexOf(':');
-      if (idx > 0) out[value.slice(0, idx)] = value.slice(idx + 1);
-      else if (/^[\[{]/.test(value)) out.exif = value;
+      const trimmed = String(value || '').trim();
+      if (!trimmed) continue;
+
+      // ComfyUI/WebP savers often store one complete JSON object in
+      // EXIF ImageDescription (tag 0x010E / 270), e.g.
+      // {"prompt": {...}, "workflow": {...}}.  Detect JSON BEFORE the
+      // generic "key:value" fallback; otherwise the first colon inside
+      // JSON (usually after "prompt") corrupts the payload.
+      if (/^[\[{]/.test(trimmed)) {
+        const parsed = safeJsonParse(trimmed);
+        if (parsed && typeof parsed === 'object') {
+          if (Array.isArray(parsed)) addMeta(out, 'exif', parsed);
+          else mergeMeta(out, parsed);
+        } else {
+          addMeta(out, 'exif', trimmed);
+        }
+        continue;
+      }
+
+      // Legacy/plain EXIF strings written as "key:value".
+      const idx = trimmed.indexOf(':');
+      if (idx > 0) {
+        addMeta(out, trimmed.slice(0, idx).trim(), trimmed.slice(idx + 1).trim());
+      } else {
+        addMeta(out, 'exif', trimmed);
+      }
     }
     return out;
   }
@@ -2700,11 +3024,11 @@
     ];
   }
 
-  function parseByDetectedFormat(buffer, detected, file, options = {}) {
+  async function parseByDetectedFormat(buffer, detected, file, options = {}) {
     const out = {};
     const name = file.name.toLowerCase();
     try {
-      if (detected === 'PNG') mergeMeta(out, parsePng(buffer));
+      if (detected === 'PNG') mergeMeta(out, await parsePng(buffer));
       else if (detected === 'JPEG') mergeMeta(out, parseJpeg(buffer));
       else if (detected === 'GIF') mergeMeta(out, parseGif(buffer));
       else if (detected === 'WebP') mergeMeta(out, parseWebp(buffer));
@@ -3137,6 +3461,15 @@
       if (!normalized.parameters && ['parameters','generation_data','generation_info','generation_parameters'].includes(compact)) normalized.parameters = value;
       if (!normalized.extraMetadata && ['extra_metadata','extrametadata'].includes(compact)) normalized.extraMetadata = value;
     }
+    // Older savers may wrap the API graph and workflow in a single JSON field.
+    for (const obj of Object.values({...normalized})) {
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) continue;
+      for (const key of ['prompt','workflow','parameters']) {
+        const field = obj[key] ?? obj.extra_pnginfo?.[key];
+        if (field != null && (!normalized[key] || normalized[key] === obj))
+          normalized[key] = safeJsonParse(field);
+      }
+    }
     return normalized;
   }
 
@@ -3404,9 +3737,269 @@
     return String(value).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
   }
 
+  function compactBatchValue(value, max = 80) {
+    const text = value === undefined || value === null || value === '' ? '—' : String(value).replace(/\s+/g, ' ').trim();
+    return text.length > max ? `${text.slice(0, Math.max(1, max - 1))}…` : text;
+  }
+
+  function primarySampler(extracted) {
+    return extracted.samplers.find(item => item && (
+      item.steps !== undefined || item.sampler_name !== undefined || item.scheduler !== undefined ||
+      item.seed !== undefined || item.noise_seed !== undefined
+    )) || {};
+  }
+
+  function makeBatchSummary(item) {
+    const {file, extracted} = item;
+    const sampler = primarySampler(extracted);
+    const settings = extracted.settings || {};
+    return {
+      file: file.name,
+      seed: sampler.seed ?? sampler.noise_seed ?? settings.seed ?? settings.noise_seed ?? '—',
+      cfg: sampler.cfg ?? sampler.cfg_scale ?? sampler.guidance ?? settings.cfg ?? settings.cfg_scale ?? settings.guidance ?? settings.flux_guidance ?? '—',
+      sampler: sampler.sampler_name ?? sampler.sampler ?? settings.sampler_name ?? settings.sampler ?? '—',
+      scheduler: sampler.scheduler ?? settings.scheduler ?? '—',
+      positive: extracted.positive.length ? extracted.positive.join('\n\n') : '—',
+      negative: extracted.negative.length ? extracted.negative.join('\n\n') : '—',
+    };
+  }
+
+  async function parseFileData(file, generation) {
+    const segments = await readMetadataBuffers(file);
+    if (generation !== parseGeneration) throw new DOMException('Cancelled', 'AbortError');
+
+    const detected = detectFormat(segments[0].buffer, file);
+    let metadata = {};
+    let jsonDirect = null;
+    for (let index = 0; index < segments.length; index++) {
+      const segment = segments[index];
+      const fragmentMode = /ISO-BMFF/.test(detected) && segment.offset > 0;
+      mergeMeta(metadata, await parseByDetectedFormat(segment.buffer, detected, file, {fragmentMode}));
+      if (index + 1 < segments.length) await yieldToBrowser();
+      if (generation !== parseGeneration) throw new DOMException('Cancelled', 'AbortError');
+    }
+
+    const name = file.name.toLowerCase();
+    if (detected === 'JSON/текст' || file.type === 'application/json' || name.endsWith('.json')) {
+      const rawText = textDecoder.decode(new Uint8Array(segments[0].buffer));
+      try {
+        jsonDirect = JSON.parse(rawText);
+        if (jsonDirect?.nodes) addMeta(metadata, 'workflow', jsonDirect);
+        else addMeta(metadata, 'prompt', jsonDirect);
+      } catch (_) {}
+    }
+
+    metadata._detected_format = detected;
+    metadata._partial_scan = segments.length > 1;
+    const normalized = normalizeMetadata(metadata);
+    let promptObj = normalized.prompt && typeof normalized.prompt === 'object' ? normalized.prompt : null;
+    let workflowObj = normalized.workflow && typeof normalized.workflow === 'object' ? normalized.workflow : null;
+
+    if (!promptObj && typeof normalized.prompt === 'string') {
+      const parsed = safeJsonParse(normalized.prompt);
+      if (parsed && typeof parsed === 'object') promptObj = parsed;
+    }
+    if (!workflowObj && typeof normalized.workflow === 'string') {
+      const parsed = safeJsonParse(normalized.workflow);
+      if (parsed && typeof parsed === 'object') workflowObj = parsed;
+    }
+    if (!promptObj && jsonDirect && !jsonDirect.nodes) promptObj = jsonDirect;
+    if (!workflowObj && jsonDirect?.nodes) workflowObj = jsonDirect;
+
+    let extracted = mergeExtract(extractFromPrompt(promptObj), extractFromWorkflow(workflowObj));
+    extracted = mergeExtract(extracted, extractFromFlatMetadata(normalized));
+    for (const candidate of [normalized.parameters, normalized.generation_data, normalized.comment, normalized.ICMT, normalized.description]) {
+      const a1111 = parseA1111(typeof candidate === 'string' ? candidate : '');
+      if (a1111) extracted = mergeExtract(extracted, a1111);
+    }
+
+    const visibleKeys = Object.keys(normalized).filter(key => !key.startsWith('_'));
+    const meaningful = !!(promptObj || workflowObj || extracted.positive.length || extracted.negative.length || Object.keys(extracted.settings).length || visibleKeys.length);
+    return {file, metadata: normalized, promptObj, workflowObj, extracted, detected, visibleKeys, meaningful};
+  }
+
+  function isBatchPreviewableImage(file) {
+    if (!file) return false;
+    if (file.type && /^image\/(png|jpe?g|webp|gif|avif|svg\+xml|bmp)$/i.test(file.type)) return true;
+    return /\.(png|jpe?g|webp|gif|avif|svg|bmp)$/i.test(file.name || '');
+  }
+
+  function revokeBatchThumbnails() {
+    for (const item of batchItems) {
+      if (item?.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
+    }
+  }
+
+  function makeBatchThumbnail(file) {
+    return isBatchPreviewableImage(file) ? URL.createObjectURL(file) : '';
+  }
+
+  function renderBatchRows() {
+    const fragment = document.createDocumentFragment();
+    batchItems.forEach((item, index) => {
+      const row = document.createElement('article');
+      row.className = 'batch-row';
+      row.dataset.batchIndex = String(index);
+      if (index === activeBatchIndex) row.classList.add('active');
+      if (item.error) row.classList.add('error');
+
+      const thumb = item.thumbUrl
+        ? `<div class="batch-thumb"><img class="batch-thumb-image" src="${escapeHtml(item.thumbUrl)}" alt="" loading="lazy"><span class="batch-thumb-fallback" hidden>—</span></div>`
+        : `<div class="batch-thumb"><span class="batch-thumb-fallback">—</span></div>`;
+
+      if (item.error) {
+        row.innerHTML = `
+          <div class="batch-top">
+            <div class="batch-index">${index + 1}</div>
+            ${thumb}
+            <div class="batch-main">
+              <div class="batch-file">${escapeHtml(item.file.name)}</div>
+              <div class="batch-error">${escapeHtml(item.error)}</div>
+            </div>
+          </div>`;
+      } else {
+        const b = item.batch;
+        const positiveEmpty = b.positive === '—' ? ' batch-prompt-empty' : '';
+        const negativeEmpty = b.negative === '—' ? ' batch-prompt-empty' : '';
+        row.innerHTML = `
+          <div class="batch-top">
+            <div class="batch-index">${index + 1}</div>
+            ${thumb}
+            <div class="batch-main">
+              <div class="batch-file-line">
+                <div class="batch-file">${escapeHtml(item.file.name)}</div>
+                <button class="button ghost small batch-open" type="button" data-batch-open="${index}">${escapeHtml(t('batchOpenDetails'))}</button>
+              </div>
+              <div class="batch-params">
+                <div class="batch-param seed"><span class="batch-param-label">Seed</span><span class="batch-param-value">${escapeHtml(String(b.seed))}</span></div>
+                <div class="batch-param"><span class="batch-param-label">CFG</span><span class="batch-param-value">${escapeHtml(String(b.cfg))}</span></div>
+                <div class="batch-param"><span class="batch-param-label">Sampler</span><span class="batch-param-value">${escapeHtml(String(b.sampler))}</span></div>
+                <div class="batch-param"><span class="batch-param-label">Scheduler</span><span class="batch-param-value">${escapeHtml(String(b.scheduler))}</span></div>
+              </div>
+            </div>
+            <div class="batch-prompts">
+              <section class="batch-prompt-box positive${positiveEmpty}">
+                <div class="batch-prompt-label">${escapeHtml(t('positivePrompt'))}</div>
+                <div class="batch-prompt-text">${escapeHtml(b.positive)}</div>
+              </section>
+              <section class="batch-prompt-box negative${negativeEmpty}">
+                <div class="batch-prompt-label">${escapeHtml(t('negativePrompt'))}</div>
+                <div class="batch-prompt-text">${escapeHtml(b.negative)}</div>
+              </section>
+            </div>
+          </div>`;
+      }
+
+      const img = row.querySelector('.batch-thumb-image');
+      if (img) img.addEventListener('error', () => {
+        img.hidden = true;
+        const fallback = img.nextElementSibling;
+        if (fallback) fallback.hidden = false;
+      }, {once: true});
+
+      fragment.appendChild(row);
+    });
+    batchBody.replaceChildren(fragment);
+  }
+
+  function batchDelimited(delimiter = '\t') {
+    const rows = [['File','Seed','CFG','Sampler','Scheduler','Positive Prompt','Negative Prompt']];
+    for (const item of batchItems) {
+      if (item.error) rows.push([item.file.name, `ERROR: ${item.error}`, '', '', '', '', '']);
+      else {
+        const b = item.batch;
+        rows.push([b.file,b.seed,b.cfg,b.sampler,b.scheduler,b.positive,b.negative]);
+      }
+    }
+    if (delimiter === ',') {
+      const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+      return rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+    }
+    return rows.map(row => row.map(value => String(value ?? '').replace(/[\t\r\n]+/g, ' ')).join(delimiter)).join('\n');
+  }
+
+  function openBatchItem(index) {
+    const item = batchItems[index];
+    if (!item || item.error) return;
+    activeBatchIndex = index;
+    repair.refresh();
+    renderBatchRows();
+    render(item.file, item.metadata, item.promptObj, item.workflowObj, item.extracted);
+    resultsEl.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (!files.length) return;
+    if (files.length === 1) return handleFile(files[0]);
+
+    repair.set([]);
+    const generation = ++parseGeneration;
+    revokeBatchThumbnails();
+    batchItems = [];
+    activeBatchIndex = -1;
+    currentFile = null;
+    currentMetadata = null;
+    currentPromptObj = null;
+    currentWorkflow = null;
+    currentResult = null;
+    currentRawData.clear();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    resultsEl.classList.remove('show');
+    document.body.classList.remove('has-results');
+    batchResultsEl.classList.add('show');
+    clearResultButton.hidden = false;
+    batchBody.replaceChildren();
+    batchProgress.style.width = '0%';
+    batchSubtitle.textContent = t('batchWorking', {done: 0, total: files.length});
+    lastStatus = {key: 'batchWorking', params: {done: 0, total: files.length}, type: 'working'};
+    setStatus(t('batchWorking', {done: 0, total: files.length}), 'working');
+
+    for (let i = 0; i < files.length; i++) {
+      if (generation !== parseGeneration) return;
+      const file = files[i];
+      lastStatus = {key: 'batchWorking', params: {done: i, total: files.length}, type: 'working'};
+      setStatus(`${t('batchWorking', {done: i, total: files.length})} · ${file.name}`, 'working');
+      try {
+        const item = await parseFileData(file, generation);
+        item.batch = makeBatchSummary(item);
+        item.thumbUrl = makeBatchThumbnail(file);
+        batchItems.push(item);
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+        console.error(error);
+        batchItems.push({file, error: error?.message || t('readError')});
+      }
+      const done = i + 1;
+      batchProgress.style.width = `${(done / files.length) * 100}%`;
+      batchSubtitle.textContent = t('batchWorking', {done, total: files.length});
+      renderBatchRows();
+      await yieldToBrowser();
+    }
+
+    if (generation !== parseGeneration) return;
+    repair.set(batchItems);
+    const errors = batchItems.filter(item => item.error).length;
+    const ok = batchItems.length - errors;
+    batchSubtitle.textContent = t('batchDone', {ok, errors});
+    lastStatus = {key: 'batchDone', params: {ok, errors}, type: errors ? 'error' : 'ok'};
+    setStatus(t('batchDone', {ok, errors}), errors ? 'error' : 'ok');
+    if (ok) {
+      const first = batchItems.findIndex(item => !item.error);
+      if (first >= 0) activeBatchIndex = first;
+      renderBatchRows();
+    }
+  }
+
   async function handleFile(file) {
     if (!file) return;
+    repair.set([]);
     const generation = ++parseGeneration;
+    revokeBatchThumbnails();
+    batchItems = [];
+    activeBatchIndex = -1;
+    batchResultsEl.classList.remove('show');
     currentFile = file;
     setStatusKey('reading', {name: file.name}, 'working');
     resultsEl.classList.remove('show');
@@ -3415,77 +4008,23 @@
 
     try {
       await yieldToBrowser();
-      const segments = await readMetadataBuffers(file);
+      const item = await parseFileData(file, generation);
       if (generation !== parseGeneration) return;
-
-      const detected = detectFormat(segments[0].buffer, file);
-      setStatusKey('parsing', {format: displayFormat(detected)}, 'working');
-      await yieldToBrowser();
-
-      let metadata = {};
-      let jsonDirect = null;
-      for (let index = 0; index < segments.length; index++) {
-        const segment = segments[index];
-        const fragmentMode = /ISO-BMFF/.test(detected) && segment.offset > 0;
-        mergeMeta(metadata, parseByDetectedFormat(segment.buffer, detected, file, {fragmentMode}));
-        if (index + 1 < segments.length) await yieldToBrowser();
-        if (generation !== parseGeneration) return;
-      }
-
-      const name = file.name.toLowerCase();
-      if (detected === 'JSON/текст' || file.type === 'application/json' || name.endsWith('.json')) {
-        const rawText = textDecoder.decode(new Uint8Array(segments[0].buffer));
-        try {
-          jsonDirect = JSON.parse(rawText);
-          if (jsonDirect?.nodes) addMeta(metadata, 'workflow', jsonDirect);
-          else addMeta(metadata, 'prompt', jsonDirect);
-        } catch (_) {}
-      }
-
-      setStatusKey('collecting', {}, 'working');
-      await yieldToBrowser();
-      if (generation !== parseGeneration) return;
-
-      metadata._detected_format = detected;
-      metadata._partial_scan = segments.length > 1;
-      const normalized = normalizeMetadata(metadata);
-      let promptObj = normalized.prompt && typeof normalized.prompt === 'object' ? normalized.prompt : null;
-      let workflowObj = normalized.workflow && typeof normalized.workflow === 'object' ? normalized.workflow : null;
-
-      if (!promptObj && typeof normalized.prompt === 'string') {
-        const parsed = safeJsonParse(normalized.prompt);
-        if (parsed && typeof parsed === 'object') promptObj = parsed;
-      }
-      if (!workflowObj && typeof normalized.workflow === 'string') {
-        const parsed = safeJsonParse(normalized.workflow);
-        if (parsed && typeof parsed === 'object') workflowObj = parsed;
-      }
-      if (!promptObj && jsonDirect && !jsonDirect.nodes) promptObj = jsonDirect;
-      if (!workflowObj && jsonDirect?.nodes) workflowObj = jsonDirect;
-
-      let extracted = mergeExtract(extractFromPrompt(promptObj), extractFromWorkflow(workflowObj));
-      extracted = mergeExtract(extracted, extractFromFlatMetadata(normalized));
-      for (const candidate of [normalized.parameters, normalized.generation_data, normalized.comment, normalized.ICMT, normalized.description]) {
-        const a1111 = parseA1111(typeof candidate === 'string' ? candidate : '');
-        if (a1111) extracted = mergeExtract(extracted, a1111);
-      }
-
-      const visibleKeys = Object.keys(normalized).filter(key => !key.startsWith('_'));
-      const meaningful = promptObj || workflowObj || extracted.positive.length || extracted.negative.length || Object.keys(extracted.settings).length || visibleKeys.length;
-      render(file, normalized, promptObj, workflowObj, extracted);
-      if (!meaningful) {
-        setStatusKey('noMetadata', {format: displayFormat(detected)}, 'error');
+      render(item.file, item.metadata, item.promptObj, item.workflowObj, item.extracted);
+      repair.set([item]);
+      if (!item.meaningful) {
+        setStatusKey('noMetadata', {format: displayFormat(item.detected)}, 'error');
       } else {
-        const coreTags = ['prompt','workflow','parameters'].filter(key => normalized[key] !== undefined);
+        const coreTags = ['prompt','workflow','parameters'].filter(key => item.metadata[key] !== undefined);
         setStatusKey('done', {
-          format: displayFormat(detected),
-          count: countPhrase(visibleKeys.length, 'metadataField'),
+          format: displayFormat(item.detected),
+          count: countPhrase(item.visibleKeys.length, 'metadataField'),
           tags: coreTags.length ? t('coreTags', {tags: coreTags.join(' + ')}) : '',
-          scan: segments.length > 1 ? t('scannedEnds') : '',
+          scan: item.metadata._partial_scan ? t('scannedEnds') : '',
         }, 'ok');
       }
     } catch (error) {
-      if (generation !== parseGeneration) return;
+      if (generation !== parseGeneration || error?.name === 'AbortError') return;
       console.error(error);
       if (error?.message) {
         lastStatus = {key: 'readError', params: {}, type: 'error'};
@@ -3536,12 +4075,19 @@
   }
 
   function clearResult() {
+    repair.set([]);
     ++parseGeneration;
     currentFile = null;
     currentMetadata = null;
     currentPromptObj = null;
     currentWorkflow = null;
     currentResult = null;
+    revokeBatchThumbnails();
+    batchItems = [];
+    activeBatchIndex = -1;
+    batchResultsEl.classList.remove('show');
+    batchBody.replaceChildren();
+    batchProgress.style.width = '0%';
     currentRawData.clear();
     resultsEl.classList.remove('show');
     document.body.classList.remove('has-results');
@@ -3558,7 +4104,7 @@
     fileInput.click();
   }
 
-  fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+  fileInput.addEventListener('change', () => handleFiles(fileInput.files));
   openFileButton.addEventListener('click', chooseFile);
   newFileButton.addEventListener('click', chooseFile);
   clearResultButton.addEventListener('click', clearResult);
@@ -3571,21 +4117,21 @@
     event.preventDefault();
     dropzone.classList.remove('drag');
   }));
-  dropzone.addEventListener('drop', event => handleFile(event.dataTransfer?.files?.[0]));
+  dropzone.addEventListener('drop', event => handleFiles(event.dataTransfer?.files));
 
   document.addEventListener('dragover', event => {
     if (event.dataTransfer?.types?.includes('Files')) event.preventDefault();
   });
   document.addEventListener('drop', event => {
     if (dropzone.contains(event.target)) return;
-    const file = event.dataTransfer?.files?.[0];
-    if (!file) return;
+    const files = event.dataTransfer?.files;
+    if (!files?.length) return;
     event.preventDefault();
-    handleFile(file);
+    handleFiles(files);
   });
   document.addEventListener('paste', event => {
-    const file = event.clipboardData?.files?.[0];
-    if (file) handleFile(file);
+    const files = event.clipboardData?.files;
+    if (files?.length) handleFiles(files);
   });
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'o') {
@@ -3626,6 +4172,24 @@
     showToast(t('metadataSaved'));
   });
 
+
+  batchBody.addEventListener('click', event => {
+    const opener = event.target.closest('[data-batch-open]');
+    if (!opener) return;
+    openBatchItem(Number(opener.dataset.batchOpen));
+  });
+
+  copyBatchButton.addEventListener('click', event => {
+    if (!batchItems.length) return;
+    copyText(batchDelimited('\t'), event.currentTarget);
+  });
+
+  downloadBatchCsvButton.addEventListener('click', () => {
+    if (!batchItems.length) return;
+    downloadTextFile('comfyui-metadata-batch.csv', '\ufeff' + batchDelimited(','), 'text/csv;charset=utf-8');
+    showToast(t('metadataSaved'));
+  });
+
   for (const button of languageButtons) {
     button.addEventListener('click', () => {
       const nextLocale = button.dataset.lang;
@@ -3635,6 +4199,503 @@
     });
   }
 
+  window.addEventListener('beforeunload', revokeBatchThumbnails);
+
+  const repair = (() => {
+    const enc = new TextEncoder();
+    const latin = new TextDecoder('latin1', { fatal: false });
+    function u16be(a, o) {
+      return (a[o] << 8) | a[o + 1];
+    }
+    function u32be(a, o) {
+      return (a[o] * 0x1000000 + (a[o + 1] << 16) + (a[o + 2] << 8) + a[o + 3]) >>> 0;
+    }
+    function u16le(a, o) {
+      return a[o] | (a[o + 1] << 8);
+    }
+    function u32le(a, o) {
+      return (a[o] + (a[o + 1] << 8) + (a[o + 2] << 16) + a[o + 3] * 0x1000000) >>> 0;
+    }
+    function set16be(v, o, n) {
+      v.setUint16(o, n, false);
+    }
+    function set32be(v, o, n) {
+      v.setUint32(o, n >>> 0, false);
+    }
+    function set32le(v, o, n) {
+      v.setUint32(o, n >>> 0, true);
+    }
+    function cat(...xs) {
+      let len = xs.reduce((s, x) => s + x.length, 0),
+        o = 0,
+        r = new Uint8Array(len);
+      for (const x of xs) {
+        r.set(x, o);
+        o += x.length;
+      }
+      return r;
+    }
+    function bytes(s) {
+      return enc.encode(s);
+    }
+    function asciiJSON(v) {
+      const s = JSON.stringify(v, (k, x) => {
+        if (typeof x === 'number' && Number.isInteger(x) && !Number.isSafeInteger(x))
+          throw Error(
+            tr('Проверь большое число или обнови браузер', 'Check large integer or update your browser'),
+          );
+        return x;
+      });
+      let out = '';
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        if (c >= 32 && c <= 126) out += s[i];
+        else out += '\\u' + c.toString(16).padStart(4, '0');
+      }
+      return out;
+    }
+    function fourcc(a, o) {
+      return String.fromCharCode(a[o], a[o + 1], a[o + 2], a[o + 3]);
+    }
+    function writeFour(s) {
+      return Uint8Array.from([s.charCodeAt(0), s.charCodeAt(1), s.charCodeAt(2), s.charCodeAt(3)]);
+    }
+
+    function buildTiffForWebp(meta) {
+      const entries = [];
+      if (meta.workflow != null)
+        entries.push({ tag: 0x010f, text: 'workflow:' + asciiJSON(meta.workflow) });
+      if (meta.prompt != null) entries.push({ tag: 0x0110, text: 'prompt:' + asciiJSON(meta.prompt) });
+      if (meta.parameters != null)
+        entries.push({
+          tag: 0x010e,
+          text:
+            'parameters:' +
+            (typeof meta.parameters === 'string' ? meta.parameters : asciiJSON(meta.parameters)),
+        });
+      entries.sort((a, b) => a.tag - b.tag);
+      return buildAsciiTiff(entries);
+    }
+    function buildTiffForJpeg(meta) {
+      const obj = {};
+      if (meta.prompt != null) obj.prompt = meta.prompt;
+      if (meta.workflow != null) obj.workflow = meta.workflow;
+      if (meta.parameters != null) obj.parameters = meta.parameters;
+      return buildAsciiTiff([{ tag: 0x9286, text: asciiJSON(obj) }]);
+    }
+    function buildAsciiTiff(entries) {
+      const header = 8,
+        table = 2 + entries.length * 12 + 4;
+      let cursor = header + table;
+      const data = [];
+      for (const e of entries) {
+        const b = cat(bytes(e.text), Uint8Array.of(0));
+        if (cursor & 1) {
+          data.push(Uint8Array.of(0));
+          cursor++;
+        }
+        e.bin = b;
+        e.off = cursor;
+        data.push(b);
+        cursor += b.length;
+      }
+      const out = new Uint8Array(cursor),
+        v = new DataView(out.buffer);
+      out.set([0x4d, 0x4d], 0);
+      set16be(v, 2, 42);
+      set32be(v, 4, 8);
+      set16be(v, 8, entries.length);
+      let ep = 10;
+      for (const e of entries) {
+        set16be(v, ep, e.tag);
+        set16be(v, ep + 2, 2);
+        set32be(v, ep + 4, e.bin.length);
+        if (e.bin.length <= 4) out.set(e.bin, ep + 8);
+        else set32be(v, ep + 8, e.off);
+        ep += 12;
+      }
+      set32be(v, ep, 0);
+      for (const e of entries) out.set(e.bin, e.off);
+      return out;
+    }
+
+    function patchWebp(a, meta) {
+      const tiff = buildTiffForWebp(meta);
+      if (!tiff.length) throw new Error('Нет prompt/workflow для записи');
+      let chunks = [],
+        p = 12,
+        hadVP8X = false;
+      while (p + 8 <= a.length) {
+        const type = fourcc(a, p),
+          len = u32le(a, p + 4),
+          de = p + 8 + len,
+          pad = de + (len & 1);
+        if (pad > a.length) throw Error('RIFF');
+        if (type !== 'EXIF') {
+          let raw = a.slice(p, pad);
+          if (type === 'VP8X' && len >= 10) {
+            raw = raw.slice();
+            raw[8] |= 0x08;
+            hadVP8X = true;
+          }
+          chunks.push({ type, raw });
+        }
+        p = pad;
+      }
+      if (!hadVP8X) throw new Error('WebP / VP8X');
+      const exChunk = makeRiffChunk('EXIF', tiff);
+      let idx = chunks.findIndex((x) => x.type === 'XMP ');
+      if (idx < 0) idx = chunks.length;
+      chunks.splice(idx, 0, { type: 'EXIF', raw: exChunk });
+      const body = cat(...chunks.map((x) => x.raw));
+      const out = new Uint8Array(12 + body.length);
+      out.set(bytes('RIFF'), 0);
+      new DataView(out.buffer).setUint32(4, out.length - 8, true);
+      out.set(bytes('WEBP'), 8);
+      out.set(body, 12);
+      return out;
+    }
+    function makeRiffChunk(type, data) {
+      const pad = data.length & 1,
+        out = new Uint8Array(8 + data.length + pad),
+        v = new DataView(out.buffer);
+      out.set(writeFour(type), 0);
+      v.setUint32(4, data.length, true);
+      out.set(data, 8);
+      return out;
+    }
+
+    function pngKeyword(data) {
+      const z = data.indexOf(0);
+      return z < 0 ? '' : latin.decode(data.slice(0, z));
+    }
+    function patchPng(a, meta) {
+      const chunks = [];
+      let p = 8,
+        wrote = false;
+      while (p + 12 <= a.length) {
+        const len = u32be(a, p),
+          type = fourcc(a, p + 4),
+          de = p + 8 + len;
+        if (de + 4 > a.length) break;
+        const data = a.slice(p + 8, de);
+        let skip = false;
+        if (['tEXt', 'iTXt', 'zTXt'].includes(type)) {
+          const k = pngKeyword(data);
+          if (['prompt', 'workflow', 'parameters'].includes(k) && meta[k] != null) skip = true;
+        }
+        if (type === 'IDAT' && !wrote) {
+          wrote = true;
+          if (meta.prompt != null) chunks.push(makePngText('prompt', asciiJSON(meta.prompt)));
+          if (meta.workflow != null) chunks.push(makePngText('workflow', asciiJSON(meta.workflow)));
+          if (meta.parameters != null)
+            chunks.push(
+              makePngText(
+                'parameters',
+                typeof meta.parameters === 'string' ? meta.parameters : asciiJSON(meta.parameters),
+              ),
+            );
+        }
+        if (!skip) chunks.push(a.slice(p, de + 4));
+        p = de + 4;
+        if (type === 'IEND') break;
+      }
+      if (!wrote || fourcc(a, p - 8) !== 'IEND') throw Error('PNG / IEND');
+      return cat(a.slice(0, 8), ...chunks);
+    }
+    function makePngText(key, value) {
+      const data = cat(bytes(key), Uint8Array.of(0), bytes(value));
+      return makePngChunk('tEXt', data);
+    }
+    function makePngChunk(type, data) {
+      const out = new Uint8Array(12 + data.length),
+        v = new DataView(out.buffer);
+      set32be(v, 0, data.length);
+      out.set(writeFour(type), 4);
+      out.set(data, 8);
+      set32be(v, 8 + data.length, crc32(out.slice(4, 8 + data.length)));
+      return out;
+    }
+
+    function patchJpeg(a, meta) {
+      const tiff = buildTiffForJpeg(meta),
+        payload = cat(bytes('Exif'), Uint8Array.of(0, 0), tiff);
+      if (payload.length + 2 > 65535) throw new Error('JPEG EXIF > 64 KB');
+      const app = new Uint8Array(4 + payload.length),
+        v = new DataView(app.buffer);
+      app.set([0xff, 0xe1], 0);
+      v.setUint16(2, payload.length + 2, false);
+      app.set(payload, 4);
+      const parts = [a.slice(0, 2)];
+      let p = 2,
+        inserted = false;
+      while (p < a.length) {
+        if (p + 1 >= a.length || a[p] !== 0xff) {
+          parts.push(a.slice(p));
+          break;
+        }
+        const marker = a[p + 1];
+        if (marker === 0xda) {
+          if (!inserted) {
+            parts.push(app);
+            inserted = true;
+          }
+          parts.push(a.slice(p));
+          break;
+        }
+        if (marker === 0xd9) {
+          if (!inserted) {
+            parts.push(app);
+            inserted = true;
+          }
+          parts.push(a.slice(p));
+          break;
+        }
+        if (marker === 0x00 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+          parts.push(a.slice(p, p + 2));
+          p += 2;
+          continue;
+        }
+        if (p + 4 > a.length) {
+          parts.push(a.slice(p));
+          break;
+        }
+        const len = u16be(a, p + 2),
+          de = p + 2 + len;
+        if (de > a.length) {
+          parts.push(a.slice(p));
+          break;
+        }
+        const isExif =
+          marker === 0xe1 &&
+          de - (p + 4) >= 6 &&
+          fourcc(a, p + 4) === 'Exif' &&
+          a[p + 8] === 0 &&
+          a[p + 9] === 0;
+        if (!isExif) parts.push(a.slice(p, de));
+        if (!inserted && marker !== 0xe0) {
+          parts.push(app);
+          inserted = true;
+        }
+        p = de;
+      }
+      if (!inserted) parts.splice(1, 0, app);
+      return cat(...parts);
+    }
+
+    function crc32(data) {
+      let c = 0xffffffff;
+      for (let i = 0; i < data.length; i++) {
+        c ^= data[i];
+        for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+      }
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function dosDate(d = new Date()) {
+      let y = Math.max(1980, d.getFullYear());
+      return {
+        time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+        date: ((y - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
+      };
+    }
+    function makeZip(entries) {
+      let locals = [],
+        centrals = [],
+        offset = 0;
+      const dt = dosDate();
+      for (const ent of entries) {
+        const name = bytes(ent.name),
+          data = ent.data,
+          crc = crc32(data),
+          lh = new Uint8Array(30 + name.length),
+          lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, dt.time, true);
+        lv.setUint16(12, dt.date, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, name.length, true);
+        lh.set(name, 30);
+        locals.push(lh, data);
+        const ch = new Uint8Array(46 + name.length),
+          cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, dt.time, true);
+        cv.setUint16(14, dt.date, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, name.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(name, 46);
+        centrals.push(ch);
+        offset += lh.length + data.length;
+      }
+      const central = cat(...centrals),
+        local = { length: offset },
+        eocd = new Uint8Array(22),
+        ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, central.length, true);
+      ev.setUint32(16, local.length, true);
+      return new Blob([...locals, central, eocd]);
+    }
+    function downloadBlob(data, name, type) {
+      const blob = new Blob([data], { type }),
+        u = URL.createObjectURL(blob),
+        a = document.createElement('a');
+      a.href = u;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 5000);
+    }
+    function uniqueName(name, used) {
+      let n = name,
+        k = 1;
+      const m = name.match(/^(.*?)(\.[^.]+)?$/),
+        base = m ? m[1] : name,
+        ext = m && m[2] ? m[2] : '';
+      while (used.has(n.toLowerCase())) n = `${base}_${k++}${ext}`;
+      used.add(n.toLowerCase());
+      return n;
+    }
+
+    function addFixed(n) {
+      const i = n.lastIndexOf('.');
+      return i > 0 ? n.slice(0, i) + '_fixed' + n.slice(i) : n + '_fixed';
+    }
+    let items = [],
+      busy = false;
+    const tr = (ru, en) => (locale === 'ru' ? ru : en);
+    const supported = (it) => ['PNG', 'WebP', 'JPEG'].includes(it.detected);
+    const eligible = (it) =>
+      it &&
+      supported(it) &&
+      !it.metadata._partial_scan &&
+      (it.promptObj || it.workflowObj) &&
+      ![it.promptObj, it.workflowObj].some(Array.isArray);
+    const selected = () => (items.length === 1 ? items[0] : items[activeBatchIndex]);
+    function reason(it) {
+      if (it.error) return it.error;
+      if (!supported(it)) return tr('Только чтение', 'Read only');
+      if (it.metadata._partial_scan) return tr('Неполное чтение', 'Partial scan');
+      if (!eligible(it)) return tr('Нет подходящих данных ComfyUI', 'No usable ComfyUI data');
+      return [it.promptObj && 'prompt', it.workflowObj && 'workflow'].filter(Boolean).join(' + ');
+    }
+    function refresh() {
+      const count = items.filter(eligible).length;
+      $('#repair').hidden = !items.some(supported);
+      $('#fixTitle').textContent =
+        tr('Можно исправить', 'Eligible for repair') + ' · ' + count + ' / ' + items.length;
+      $('#fixOne').textContent =
+        items.length > 1
+          ? tr('Скачать выбранный', 'Save selected')
+          : tr('Исправить и скачать', 'Repair & save');
+      $('#fixOne').title = selected()?.file.name || '';
+      $('#fixOne').disabled = busy || !eligible(selected());
+      $('#fixZip').disabled = busy || !count;
+      $('#fixZip').textContent = tr('Исправить в ZIP', 'Repair to ZIP');
+      $('#fixNote').textContent = tr(
+        'Оригиналы сохранятся. В копиях JPEG и WebP заменяется весь EXIF, включая данные камеры и ориентацию. Удалённые поля восстановить нельзя.',
+        'Originals stay intact. JPEG and WebP copies replace all EXIF, including camera and orientation tags. Missing fields cannot be recovered.',
+      );
+      $('#namesLabel').textContent = tr('Исходные имена в ZIP', 'Keep filenames in ZIP');
+      $('#reportLabel').textContent = tr('Отчёт TXT в ZIP', 'Include TXT report in ZIP');
+      $('#fixSummary').textContent = tr('Проверка файлов', 'File details');
+      $('#repairLog').textContent = items.map((it) => it.file.name + ' — ' + reason(it)).join('\n');
+    }
+    function set(list) {
+      items = list;
+      $('#fixStatus').textContent = '';
+      $('#fixDetails').open = list.length > 0 && !list.some(eligible);
+      refresh();
+    }
+    async function convert(it) {
+      const a = new Uint8Array(await it.file.arrayBuffer());
+      const meta = { prompt: it.promptObj, workflow: it.workflowObj, parameters: it.metadata.parameters };
+      const format = it.detected;
+      if (format === 'WebP' && u32le(a, 4) + 8 !== a.length) throw Error('RIFF');
+      const data = { PNG: patchPng, WebP: patchWebp, JPEG: patchJpeg }[format](a, meta);
+      const parsed = normalizeMetadata(await parseByDetectedFormat(data.buffer, format, it.file));
+      for (const key of ['prompt', 'workflow', 'parameters']) {
+        if (meta[key] != null && JSON.stringify(parsed[key]) !== JSON.stringify(meta[key]))
+          throw Error(tr('Ошибка проверки', 'Verification failed') + ' · ' + key);
+      }
+      return data;
+    }
+    async function save(zip) {
+      if (busy) return;
+      const source = items,
+        list = zip ? items : [selected()];
+      const keep = zip && $('#sameNames').checked,
+        report = $('#includeReport').checked;
+      const status = $('#fixStatus'),
+        used = new Set(['report.txt']),
+        entries = [],
+        log = [];
+      busy = true;
+      refresh();
+      try {
+        for (const it of list) {
+          if (source !== items) return;
+          status.textContent = log.length + 1 + ' / ' + list.length;
+          const name = it.file.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_');
+          if (!eligible(it)) {
+            log.push(name + ' — ' + reason(it));
+            continue;
+          }
+          try {
+            await yieldToBrowser();
+            const data = await convert(it);
+            if (source !== items) return;
+            const output = uniqueName(keep ? name : addFixed(name), used);
+            entries.push({ name: output, data });
+            log.push(name + ' → ' + output + ' · ' + reason(it));
+          } catch (e) {
+            log.push(name + ' — ' + e.message);
+          }
+        }
+        if (source !== items) return;
+        const total = entries.length;
+        $('#repairLog').textContent = log.join('\n');
+        $('#fixDetails').open = total !== list.length;
+        if (zip && total) {
+          if (report) entries.push({ name: 'report.txt', data: bytes('\uFEFF' + log.join('\r\n')) });
+          if (
+            entries.length > 65535 ||
+            entries.reduce((s, e) => s + e.data.length + 100 + 2 * bytes(e.name).length, 0) >= 2 ** 32
+          )
+            throw Error(tr('Раздели файлы на несколько архивов', 'Split files into smaller archives'));
+          downloadBlob(makeZip(entries), 'ComfyUI-fixed.zip', 'application/zip');
+        } else if (total) {
+          downloadBlob(entries[0].data, entries[0].name, 'image/' + list[0].detected.toLowerCase());
+        }
+        status.textContent = tr('Исправлено', 'Repaired') + ' · ' + total + ' / ' + list.length;
+      } catch (e) {
+        status.textContent = e.message;
+      } finally {
+        busy = false;
+        const details = $('#repairLog').textContent;
+        refresh();
+        $('#repairLog').textContent = details;
+      }
+    }
+    $('#fixOne').onclick = () => save(false);
+    $('#fixZip').onclick = () => save(true);
+    return { set, refresh };
+  })();
   applyLocale({rerender: false});
 
 })();

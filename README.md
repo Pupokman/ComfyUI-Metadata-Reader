@@ -1,16 +1,14 @@
-# ComfyUI Metadata Reader
+# ComfyUI Metadata Reader & Fixer v5.0
 
 [Русский](#русский) · [English](#english)
 
 ## Скачать / Download
 
-Открой [последний релиз](https://github.com/Pupokman/ComfyUI-Metadata-Reader/releases/latest) и скачай **`ComfyUI-Metadata-Reader-v4.4.html`**. Затем просто открой файл в современном браузере.
+[**Скачать HTML / Download HTML**](https://raw.githubusercontent.com/Pupokman/ComfyUI-Metadata-Reader/main/ComfyUI-Metadata-Reader-v5.0.html) · [Releases](https://github.com/Pupokman/ComfyUI-Metadata-Reader/releases)
 
-Open the [latest release](https://github.com/Pupokman/ComfyUI-Metadata-Reader/releases/latest) and download **`ComfyUI-Metadata-Reader-v4.4.html`**. Then open the file in a modern browser.
+Сохрани HTML и открой в современном браузере. Оба инструмента работают локально в одном файле.
 
-> GitHub автоматически добавляет архивы **Source code (zip)** и **Source code (tar.gz)**. Для обычного использования они не нужны.
->
-> GitHub automatically adds the **Source code (zip)** and **Source code (tar.gz)** archives. They are not needed for normal use.
+Save the HTML file and open it in a modern browser. Both tools run offline in a single file.
 
 ---
 
@@ -34,9 +32,18 @@ Open the [latest release](https://github.com/Pupokman/ComfyUI-Metadata-Reader/re
 
 Для больших медиафайлов читаются начало и конец контейнера, поэтому браузеру не приходится держать в памяти весь видеопоток.
 
+### Исправление метаданных
+
+Открой PNG, WebP или JPEG и нажми **Исправить и скачать**. Для нескольких изображений выбери **Исправить в ZIP**. Можно сохранить имена файлов и добавить отчёт TXT. В таблице доступна отдельная загрузка выбранного изображения через подробный просмотр.
+
+- Старый WebP с общим JSON в EXIF получает отдельные поля `prompt:` и `workflow:`. Нужен VP8X.
+- PNG получает текстовые поля перед IDAT. JPEG получает JSON в UserComment в пределах размера APP1 (около 64 КБ).
+- Приложение повторно читает результат и сверяет записанные данные. Файлы без подходящих данных пропускаются.
+- **В копиях WebP и JPEG EXIF заменяется целиком.** Могут исчезнуть ориентация и данные камеры. Изображение не перекодируется. Сохраняй оригиналы.
+
 ### Использование
 
-1. Скачай `ComfyUI-Metadata-Reader-v4.4.html` из раздела Releases.
+1. Скачай `ComfyUI-Metadata-Reader-v5.0.html` по ссылке выше.
 2. Открой файл в современном браузере.
 3. Перетащи файл в большую область загрузки, выбери его вручную или вставь через `Ctrl+V`.
 4. Скопируй нужные параметры либо скачай `workflow.json` или полный файл метаданных.
@@ -75,9 +82,18 @@ The reader searches for metadata in PNG, JPEG, WebP, TIFF, GIF, AVIF/HEIC, SVG/X
 
 For large media files, it reads the beginning and end of the container instead of loading the entire video stream into browser memory.
 
+### Repair
+
+Open a PNG, WebP or JPEG and choose **Repair & save**. For batches, choose **Repair to ZIP** with optional original filenames and a TXT report. Use the details view to select one file.
+
+- Legacy WebP files with combined JSON get separate `prompt:` and `workflow:` fields. VP8X is required.
+- PNG text fields are written before IDAT. JPEG stores JSON in UserComment within the APP1 size limit (about 64 KB).
+- The app reads back and checks the rewritten fields. Files without usable data are skipped.
+- **WebP and JPEG copies replace the entire EXIF block.** Orientation and camera tags may be lost. Image data is not re-encoded. Keep your originals.
+
 ### Usage
 
-1. Download `ComfyUI-Metadata-Reader-v4.4.html` from Releases.
+1. Download `ComfyUI-Metadata-Reader-v5.0.html` using the link above.
 2. Open it in a modern browser.
 3. Drop a file onto the large upload area, choose it manually, or paste it with `Ctrl+V`.
 4. Copy the settings you need, or download `workflow.json` or the complete metadata file.

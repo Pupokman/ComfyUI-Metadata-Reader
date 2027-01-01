@@ -1,0 +1,23 @@
+name: Publish Reader and Fixer v5.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v5.0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish verified standalone file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git hash-object ComfyUI-Metadata-Reader-v5.0.html)" = 531a09df7ba868f2c39d9b996a54124e3f1d59df
+          gh release create v5.0 ComfyUI-Metadata-Reader-v5.0.html --target "$GITHUB_SHA" \
+            --title "ComfyUI Metadata Reader & Fixer v5.0" \
+            --notes "RU / EN · Offline HTML. Чтение и исправление метаданных PNG, WebP и JPEG, пакетный ZIP и отчёт TXT. Repair single images or export a ZIP with a TXT report. JPEG/WebP copies replace EXIF. Сохраняйте оригиналы."
